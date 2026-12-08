@@ -3313,16 +3313,27 @@ function editeurExercice(){
   const utilise=d.id?DB.modelesUtilisant(d.id):[];
   return '<p class="etiquette">'+(edition.nouveau?'Nouvel exercice':'Modifier l’exercice')+'</p>'+
     '<div class="carte">'+
-    '<div class="exo-tete">'+picto(d,'grand')+
-    '<div style="min-width:0"><b style="font-size:16px;font-weight:700">'+
-    (esc(d.nom)||'Sans nom')+'</b><br><span style="font-size:12.5px;color:var(--texte-2)">'+
-    (CATEGORIES[d.categorie]||'')+'</span></div></div>'+
-    '<p class="exo-meta" style="margin:10px 0 0">'+lignesMuscles(d)+'</p>'+
     (edition.nouveau
-      ? '<div class="champ"><label>Unité de mesure</label><select data-champ="modeEffort">'+
+      ? '<div class="champ"><label>Nom</label><input data-champ="nom" value="'+esc(d.nom)+'" placeholder="Pompes serrées"></div>'+
+        '<div class="champ"><label>Catégorie</label><select data-champ="categorie">'+
+        Object.keys(CAT_EXO).map(c=>'<option value="'+c+'"'+(d.categorie===c?' selected':'')+'>'+esc(CAT_EXO[c])+'</option>').join('')+
+        '</select></div>'+
+        '<div class="champ"><label>Groupes prioritaires</label>'+
+        '<div class="chips" style="flex-wrap:wrap;overflow:visible">'+
+        Object.keys(GROUPES).map(g=>'<button type="button" data-muscle="z1:'+g+'"'+((d.zone1||[]).indexOf(g)>=0?' class="on"':'')+'>'+GROUPES[g]+'</button>').join('')+
+        '</div></div>'+
+        '<div class="champ"><label>Groupes secondaires</label>'+
+        '<div class="chips" style="flex-wrap:wrap;overflow:visible">'+
+        Object.keys(GROUPES).map(g=>'<button type="button" data-muscle="z2:'+g+'"'+((d.zone2||[]).indexOf(g)>=0?' class="on"':'')+'>'+GROUPES[g]+'</button>').join('')+
+        '</div></div>'+
+        '<div class="champ"><label>Unité de mesure</label><select data-champ="modeEffort">'+
         '<option value="reps"'+(d.modeEffort==='reps'?' selected':'')+'>Nombre de répétitions</option>'+
         '<option value="temps"'+(d.modeEffort==='temps'?' selected':'')+'>Durée</option></select></div>'
-      : '')+
+      : '<div class="exo-tete">'+picto(d,'grand')+
+        '<div style="min-width:0"><b style="font-size:16px;font-weight:700">'+
+        (esc(d.nom)||'Sans nom')+'</b><br><span style="font-size:12.5px;color:var(--texte-2)">'+
+        (CATEGORIES[d.categorie]||'')+'</span></div></div>'+
+        '<p class="exo-meta" style="margin:10px 0 0">'+lignesMuscles(d)+'</p>')+
     (function(){
       /* Mêmes réglages qu'ailleurs : ce qui n'a pas de sens pour cet
          exercice ne s'affiche pas. */
@@ -5539,6 +5550,16 @@ document.addEventListener('click',ev=>{
     if(objBtn){ objectifChoisi[objBtn.dataset.exo]=objBtn.dataset.obj; rendre(); return; }
     const courbe=c('[data-courbe]');
     if(courbe){ exoCourbe=courbe.dataset.courbe; rendre(); return; }
+    const musBtn=c('[data-muscle]');
+    if(musBtn&&edition){
+      const [zone,g]=musBtn.dataset.muscle.split(':');
+      const d=edition.data; d.zone1=d.zone1||[]; d.zone2=d.zone2||[];
+      const cible=zone==='z1'?'zone1':'zone2', autre=zone==='z1'?'zone2':'zone1';
+      const i=d[cible].indexOf(g);
+      if(i>=0) d[cible].splice(i,1);
+      else { d[cible].push(g); const j=d[autre].indexOf(g); if(j>=0) d[autre].splice(j,1); }
+      rendre(); return;
+    }
     const parS=c('[data-partager-s]');
     if(parS){ partagerSeance(DB.modele(parS.dataset.partagerS)); return; }
     const dupS=c('[data-dupliquer-s]');
@@ -5904,7 +5925,7 @@ document.addEventListener('click',ev=>{
 /* Le mode « écran d'accueil » n'existe que pour une page servie en
    http(s). Sur un fichier ouvert localement (file://), iOS ne propose
    pas l'option et refuse les service workers : on n'essaie même pas. */
-const VERSION = 'v60 \u00B7 14 novembre 2026';
+const VERSION = 'v61 \u00B7 8 décembre 2026';
 const SERVI = location.protocol==='http:' || location.protocol==='https:';
 if(SERVI && 'serviceWorker' in navigator){
   window.addEventListener('load',()=>{
