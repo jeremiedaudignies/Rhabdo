@@ -2656,6 +2656,10 @@ const Seance = {
 
   demarrerSerie(){
     const exo=this._exo(), b=this._bloc();
+    /* La durée de séance se compte à partir du tout premier « GO »,
+       pas de l'ouverture de l'écran : le temps d'installation et
+       l'attente avant de démarrer ne comptent pas. */
+    if(this.active&&!this.active.debutReel) this.active.debutReel=new Date().toISOString();
     this.etat='effort'; this.persister();
     Voix.gong();
     Chrono.lancer('effort', exo.modeEffort==='temps'?b.nbReps:null, {
@@ -2827,7 +2831,10 @@ const Seance = {
     Chrono.arreter(); Ecran.relacher();
     const a=this.active;
     a.fin=new Date().toISOString();
-    a.dureeSec=Math.round((new Date(a.fin)-new Date(a.debut))/1000);
+    /* Du premier « GO » au « Terminer la séance » ; à défaut de GO
+       enregistré (séance terminée sans série), on retombe sur l'ouverture. */
+    const base=a.debutReel||a.debut;
+    a.dureeSec=Math.round((new Date(a.fin)-new Date(base))/1000);
     /* Le journal ne garde que les séries : les blocs et leurs lignes
        de saisie ne servent qu'au tableau en cours, et pesaient près
        d'un tiers de chaque séance dans un stockage limité. */
@@ -5885,7 +5892,7 @@ document.addEventListener('click',ev=>{
 /* Le mode « écran d'accueil » n'existe que pour une page servie en
    http(s). Sur un fichier ouvert localement (file://), iOS ne propose
    pas l'option et refuse les service workers : on n'essaie même pas. */
-const VERSION = 'v63 \u00B7 9 décembre 2026';
+const VERSION = 'v64 \u00B7 9 décembre 2026';
 const SERVI = location.protocol==='http:' || location.protocol==='https:';
 if(SERVI && 'serviceWorker' in navigator){
   window.addEventListener('load',()=>{
