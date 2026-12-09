@@ -225,6 +225,13 @@ details.reglages summary{padding:14px 15px;font-size:13px;font-weight:600;color:
 details.reglages summary::-webkit-details-marker{display:none}
 details.reglages summary::after{content:"+";font-size:18px;color:var(--texte-3)}
 details.reglages[open] summary::after{content:"\2013"}
+details.repli-histo{margin:0}
+details.repli-histo>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:8px;width:100%;padding:13px 15px;border-radius:var(--r-m);border:1.5px solid var(--filet);
+  background:transparent;color:var(--texte-2);font-weight:600;font-size:13.5px;margin-bottom:8px}
+details.repli-histo>summary::-webkit-details-marker{display:none}
+details.repli-histo>summary::after{content:"+";font-size:17px;color:var(--texte-3)}
+details.repli-histo[open]>summary::after{content:"\2013"}
 .reglage{display:flex;align-items:center;gap:10px;padding:10px 15px;border-top:1px solid var(--filet)}
 .reglage .nom{flex:1;font-size:14px;color:var(--texte-2)}
 .reglage .pas{display:flex;align-items:center;gap:8px}
@@ -1157,125 +1164,18 @@ const modeleSeance=(nom,mn,blocs)=>({id:'seance-'+slug(nom),nom,
    celui des quinze séances des blocs 0 à 4. */
 function modelesLafay(){ return []; }
 
-/* Six séances, trois phases, deux moitiés de corps.
-
-   Le haut se fait le mercredi : il n'utilise pas les jambes, donc il
-   ne parasite ni le fractionné de la veille ni celui du lendemain.
-   Le bas se fait le week-end, sur le jour SANS sortie longue, à
-   distance de la séance de qualité du mardi.
-
-   La pliométrie et le gainage vivent dans les séances Bas : les sauts
-   se font sur des jambes fraîches, avant les charges lourdes, et le
-   gainage anti-mouvement appartient au même complexe lombo-pelvien
-   que les fessiers et les ischio-jambiers.
-
-   Les récupérations s'allongent d'une phase à l'autre, à mesure que
-   les charges montent et que les séries raccourcissent. */
+/* Le catalogue livré : les mini séances « force » (haut et bas,
+   en deux moitiés), les deux séances d'encadrement de course et
+   la séance découverte pour les enfants. Les anciennes séances à
+   trois phases (Haut+/Bas+) ont été retirées. */
 function modelesRenfo(){
   const b=blocSeance, m=modeleSeance, H={};
-  return [
+  /* Récup. divisée par deux sur les quatre mini séances « force ». */
+  const demi=s=>{(s.blocs||[]).forEach(bl=>{bl.recupSerieSec=Math.round((bl.recupSerieSec||0)/2);bl.recupFinSec=Math.round((bl.recupFinSec||0)/2);});return s;};
+  const MINIS_DEMI=['seance-mini-haut-1-2','seance-mini-haut-2-2','seance-mini-bas-1-2','seance-mini-bas-2-2'];
+  const liste=[
 
-    /* ===============================================================
-       Six seances, trois phases, deux passages par semaine.
-
-       Chaque seance a une dominante — haut le mercredi, bas le
-       week-end — et emprunte a l'autre moitie du corps de quoi voir
-       chaque groupe deux fois. Le second passage est volontairement
-       leger : deux series a RPE 7, repos courts. On double la
-       frequence sans doubler la fatigue ni la duree.
-
-       Ce qui rejoint le mercredi est trie sur son cout pour la
-       course : le hip thrust n'a ni impact ni compression axiale,
-       l'isometrie de mollet charge le tendon sans excentrique, le
-       gainage ne coute rien. Le demi-squat, le nordic curl et les
-       mollets lourds restent au week-end — ils laisseraient des
-       courbatures a 48 h du fractionne du vendredi.
-
-       Restent a une seule stimulation : quadriceps (par choix, c'est
-       la course qui prime), triceps et biceps (servis indirectement
-       par le couche, les dips et les tractions). */
-
-    /* ===== PHASE 1 — INITIATION, 6 a 8 semaines =================
-       3 x 8, RPE 6-7, deux a quatre repetitions gardees en reserve. */
-    m('1a \u00B7 Initiation \u2014 Haut+',5,[
-      b('Rotations thoraciques',2,8,30,45,H),
-      b('D\u00E9velopp\u00E9 couch\u00E9',3,8,105,105),
-      b('Traction pronation large',3,8,105,105),
-      b('Rowing halt\u00E8re un bras',3,10,90,90),
-      b('Dips',2,8,90,90),
-      b('Face pull',2,15,55,70),
-      b('Hip thrust',3,12,75,75),
-      b('Isom\u00E9trie mollet unilat\u00E9ral',2,30,40,50),
-      b('Pallof press',2,10,40,45)
-    ]),
-    m('1b \u00B7 Initiation \u2014 Bas+',5,[
-      b('Mobilit\u00E9 cheville au mur',2,10,30,45,H),
-      b('Charni\u00E8re de hanche au b\u00E2ton',2,8,30,45,H),
-      b('Goblet squat',3,10,75,90),
-      b('Soulev\u00E9 de terre roumain',3,8,90,90),
-      b('Fente bulgare',2,8,75,90),
-      b('Mollets debout jambe tendue',3,15,45,60),
-      b('Mollets assis genou fl\u00E9chi',2,15,45,60),
-      b('Nordic curl',2,5,75,60),
-      b('Pompes larges',2,12,50,60),
-      b('Traction pronation large',2,6,75,60),
-      b('Curl-up McGill',2,10,40,45)
-    ]),
-
-    /* ===== PHASE 2 — PROGRESSION, 12 a 16 semaines ==============
-       3 a 5 repetitions au-dela de 80 %, une a deux repetitions en
-       reserve, jamais l'echec sous barre. C'est la phase longue :
-       les recuperations de trois minutes sont ce qui fait la qualite
-       de la serie lourde, on ne les raccourcit pas. */
-    m('2a \u00B7 Progression \u2014 Haut+',5,[
-      b('Rotateurs externes \u00E9lastique',2,15,45,60,H),
-      b('D\u00E9velopp\u00E9 couch\u00E9',4,5,150,150),
-      b('Traction pronation large',4,5,120,120),
-      b('Rowing landmine',3,6,105,105),
-      b('Dips',3,6,105,90),
-      b('\u00C9l\u00E9vations lat\u00E9rales',2,12,60,75),
-      b('Hip thrust',3,8,90,90),
-      b('Isom\u00E9trie mollet unilat\u00E9ral',2,30,40,50),
-      b('Pallof press',2,10,40,45)
-    ]),
-    m('2b \u00B7 Progression \u2014 Bas+',5,[
-      b('Charni\u00E8re de hanche au b\u00E2ton',2,8,30,45,H),
-      b('Sauts verticaux',3,5,90,90),
-      b('Demi-squat barre',4,4,180,150),
-      b('Soulev\u00E9 de terre roumain',3,5,150,120),
-      b('Mollets debout jambe tendue',3,8,75,75),
-      b('Mollets assis genou fl\u00E9chi',2,12,75,75),
-      b('Nordic curl',3,4,90,75),
-      b('Traction pronation large',2,6,90,75),
-      b('Pompes larges',2,10,45,55),
-      b('Curl-up McGill',2,10,40,45)
-    ]),
-
-    /* ===== PHASE 3 — ROUTINE PERMANENTE =========================
-       Le format a tenir pendant des annees, et celui des semaines de
-       course : la seance Bas+ se supprime dans les 72 h qui precedent
-       une competition, la seance Haut+ peut rester telle quelle. */
-    m('3a \u00B7 Routine \u2014 Haut+',4,[
-      b('D\u00E9velopp\u00E9 couch\u00E9',3,5,150,120),
-      b('Traction pronation large',3,5,120,105),
-      b('Rowing landmine',2,8,90,90),
-      b('Dips',2,8,90,90),
-      b('\u00C9l\u00E9vations lat\u00E9rales',2,12,60,75),
-      b('Hip thrust',3,8,90,90),
-      b('Isom\u00E9trie mollet unilat\u00E9ral',2,30,40,50),
-      b('Pallof press',2,10,40,45)
-    ]),
-    m('3b \u00B7 Routine \u2014 Bas+',5,[
-      b('Charni\u00E8re de hanche au b\u00E2ton',2,8,30,45,H),
-      b('Sauts verticaux',3,4,90,75),
-      b('Demi-squat barre',3,5,150,150),
-      b('Soulev\u00E9 de terre roumain',3,5,120,120),
-      b('Mollets debout jambe tendue',3,8,75,75),
-      b('Nordic curl',3,5,90,75),
-      b('Traction pronation large',2,6,90,75),
-      b('Pompes larges',2,10,45,55),
-      b('Curl-up McGill',2,10,40,45)
-    ]),
+    /* Les six séances « + » à trois phases ont été retirées. */
 
     /* ===== SÉANCES COURTES ======================================
        Un plan B assumé : 38 et 43 minutes, à utiliser quand la
@@ -1400,6 +1300,8 @@ function modelesRenfo(){
       b('\u00C9tirement \u00E9paule',2,20,15,25)
     ])
   ];
+  liste.forEach(s=>{ if(MINIS_DEMI.indexOf(s.id)>=0) demi(s); });
+  return liste;
 }
 function modelesParDefaut(){ return modelesLafay().concat(modelesRenfo()); }
 
@@ -1409,6 +1311,13 @@ function modelesParDefaut(){ return modelesLafay().concat(modelesRenfo()); }
 const ROUTINES_RETIREES = ['seance-routine-haut','seance-routine-bas',
   'seance-routine-abdo-gainage','seance-routine-etirements','seance-routine-complete',
   'seance-lafay-niv-ii','seance-lafay-niv-iii'];
+
+/* Les six séances à trois phases (Haut+/Bas+), retirées une fois des
+   installations existantes en même temps que la récup. des quatre
+   mini séances « force » est divisée par deux. */
+const PLUS_RETIRES = ['seance-1a-initiation-haut','seance-1b-initiation-bas',
+  'seance-2a-progression-haut','seance-2b-progression-bas',
+  'seance-3a-routine-haut','seance-3b-routine-bas'];
 
 const DB = {
   exercices:[], modeles:[], planifiees:[], journal:[], reglages:{},
@@ -1441,8 +1350,33 @@ const DB = {
     this.refondreSeances();
     this.majSeancesRenfo();
     this.ajouterSeancesManquantes();
+    this.retirerPlusEtDemiMinis();
     this.separerGainage();
     this.ajouterExercicesManquants();
+  },
+  /* Retrait des six séances « + » à trois phases, et récupération
+     divisée par deux sur les quatre mini séances « force ». Une seule
+     fois ; les planifications et la séance en cours qui visaient une
+     séance retirée sont nettoyées, le journal reste intact. */
+  retirerPlusEtDemiMinis(){
+    if(this.reglages.phasesPlusRetirees>=1) return;
+    const avant=this.modeles.length;
+    this.modeles=this.modeles.filter(m=>PLUS_RETIRES.indexOf(m.id)<0);
+    if(this.modeles.length!==avant)
+      this.planifiees=(this.planifiees||[]).filter(p=>PLUS_RETIRES.indexOf(p.modeleId)<0);
+    const enCours=Store.lire('seanceEnCours',null);
+    if(enCours&&enCours.active&&PLUS_RETIRES.indexOf(enCours.active.modeleId)>=0)
+      Store.effacer('seanceEnCours');
+    modelesRenfo().forEach(ref=>{
+      if(['seance-mini-haut-1-2','seance-mini-haut-2-2',
+          'seance-mini-bas-1-2','seance-mini-bas-2-2'].indexOf(ref.id)<0) return;
+      const i=this.modeles.findIndex(m=>m.id===ref.id);
+      if(i>=0) this.modeles[i]=ref;
+    });
+    Store.ecrire('modeles',this.modeles);
+    Store.ecrire('planifiees',this.planifiees);
+    this.reglages.phasesPlusRetirees=1;
+    Store.ecrire('reglages',this.reglages);
   },
   /* Les exercices livrés après coup s'ajoutent sans toucher au reste :
      un exercice retouché à la main garde ses réglages. */
@@ -4355,13 +4289,15 @@ const CATS_STAT=[['tous','Tout'],['haut','Haut du corps'],['bas','Bas du corps']
                  ['abdo','Abdominaux'],['gainage','Gainage'],['etirement','Étirements']];
 /* bilan d'une séance archivée, chaque unité de son côté */
 function bilanSeance(a){
-  let reps=0, sec=0, atteints=0;
+  let reps=0, sec=0, atteints=0, tonnage=0;
   (a.series||[]).forEach(s=>{
     if(uniteSerie(s)==='temps') sec+=valeurSerie(s); else reps+=valeurSerie(s);
     if(s.repsRealisees>=s.repsObjectif) atteints++;
+    tonnage+=tonnageSerie(s);
   });
   return {reps:Math.round(reps), sec:Math.round(sec), min:Math.round(sec/60),
-          series:(a.series||[]).length, atteints, duree:a.dureeSec||0};
+          series:(a.series||[]).length, atteints, duree:a.dureeSec||0,
+          tonnage:Math.round(tonnage)};
 }
 function resumeChiffre(b){
   const p=[];
@@ -4525,6 +4461,32 @@ function graphCharge(pts,unite){
 /* ============================================================
    LOT 6 — VUE ACCUEIL
    ============================================================ */
+/* Historique en tête de l'écran : les quatre dernières séances
+   visibles, le reste dans un volet replié. Chaque ligne affiche
+   le total soulevé pendant la séance. */
+function ligneHistorique(a){
+  const b=bilanSeance(a), d=new Date(a.debut);
+  const taux=b.series?Math.round(b.atteints/b.series*100):0;
+  const coul=taux>=100?'var(--recup)':taux>=70?'var(--chauffe)':'var(--texte-3)';
+  const kg=b.tonnage>0?' · '+new Intl.NumberFormat('fr-FR').format(b.tonnage)+' kg soulevés':'';
+  return '<div class="ligne" data-detail="'+a.id+'">'+
+    '<div class="jour-puce"><b>'+d.getDate()+'</b><span>'+
+    ['dim','lun','mar','mer','jeu','ven','sam'][d.getDay()]+'</span></div>'+
+    '<div class="txt"><b>'+esc(a.nom)+'</b><span>'+mmss(b.duree)+' · '+resumeChiffre(b)+kg+'</span></div>'+
+    '<span class="taux" style="color:'+coul+'">'+taux+'%</span>'+
+    '<span class="fleche">›</span></div>';
+}
+function blocHistoriqueHaut(){
+  const toutes=DB.journal.slice().sort((a,b)=>new Date(b.debut)-new Date(a.debut));
+  if(!toutes.length) return '';
+  const recentes=toutes.slice(0,4), reste=toutes.slice(4);
+  return '<p class="etiquette">Historique complet des séances</p>'+
+    recentes.map(ligneHistorique).join('')+
+    (reste.length
+      ? '<details class="repli-histo"><summary>'+reste.length+' séance'+(reste.length>1?'s':'')+
+        ' de plus</summary>'+reste.map(ligneHistorique).join('')+'</details>'
+      : '');
+}
 function vueAccueil(){
   const sa=serieActivites();
   /* garde-fou : jamais d'unité inconnue, quoi qu'il arrive en amont */
@@ -4572,9 +4534,7 @@ function vueAccueil(){
 
   const blocJournal=journalBulles();
 
-  return blocSerie+blocCharge+blocCharges()+blocFrequence()+blocJournal+blocCartographie()+
-    '<button class="bouton discret" style="margin-top:20px" data-act="histo">'+
-    'Historique complet des séances \u203A</button>';
+  return blocHistoriqueHaut()+blocSerie+blocCharge+blocCharges()+blocFrequence()+blocJournal+blocCartographie();
 }
 
 /* Nombre de séances réalisées, semaine par semaine. */
@@ -5925,7 +5885,7 @@ document.addEventListener('click',ev=>{
 /* Le mode « écran d'accueil » n'existe que pour une page servie en
    http(s). Sur un fichier ouvert localement (file://), iOS ne propose
    pas l'option et refuse les service workers : on n'essaie même pas. */
-const VERSION = 'v61 \u00B7 8 décembre 2026';
+const VERSION = 'v63 \u00B7 9 décembre 2026';
 const SERVI = location.protocol==='http:' || location.protocol==='https:';
 if(SERVI && 'serviceWorker' in navigator){
   window.addEventListener('load',()=>{
